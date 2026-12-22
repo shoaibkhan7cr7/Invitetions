@@ -25,6 +25,25 @@ export async function identify(request: Request) {
     ? createHash('sha256').update(token).digest('hex')
     : null
 }
+export async function isAdmin(request: Request) {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
+  const token = request.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1]
+  if (!db || !email || !token) return false
+  const { data, error } = await db.auth.getUser(token)
+  return !error && !!data.user?.email_confirmed_at && data.user.email?.toLowerCase() === email
+}
+export async function adminInvitations() {
+  if (!db) throw Error('Admin storage is unavailable')
+  const { data, error } = await db.from('invitations').select('slug,card').order('slug').limit(500)
+  if (error) throw error
+  return data
+}
+export async function adminUpdate(slug: string, card: Card) {
+  if (!db || !validSlug.test(slug) || slug.length > 70) return false
+  const { data, error } = await db.from('invitations').update({ card }).eq('slug', slug).select('slug').maybeSingle()
+  if (error) throw error
+  return !!data
+}
 export async function lookup(slug: string): Promise<RecordData | null> {
   if (!validSlug.test(slug) || slug.length > 70) return null
   if (db) {
