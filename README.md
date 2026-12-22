@@ -29,4 +29,3 @@ Individual links include a name, language and random ID in their URL fragment. A
 3. Deploy the Next.js app with server support and HTTPS. Open the hosted editor, enter the invitation, sign in via the email link and publish. Local drafts and files stay on the original machine.
 
 Only the server accesses the tables. Invitations are readable by anyone with their URL. Before opening registration to the public, configure request limits for publishing and guest-open submissions.
-
