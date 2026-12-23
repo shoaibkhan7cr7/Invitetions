@@ -309,10 +309,10 @@ export default function Studio({design: requested}: {design: Card['design']}) {
               ))}
             </nav>
             <div className="change-card-row">
-              {design !== 'curtain' && <>              <img src={selectedDesign.image} alt="" width="38" height="77" />
-              <div><small>You are making</small><strong>{selectedDesign.name}</strong>
+              <img src={selectedDesign.image} alt={design === 'curtain' ? 'Red Curtain card' : ''} width="38" height="77" />
+              {design !== 'curtain' && <div><small>You are making</small><strong>{selectedDesign.name}</strong>
                 <em>{design === 'gulbahar' ? 'the garden' : design === 'lavender' ? 'the floral arch' : 'the arch'}</em>
-              </div></>}
+              </div>}
               <button className="outline" aria-haspopup="dialog" disabled={!ready || busy}
                 onClick={() => picker.current?.showModal()}>Change card</button>
             </div>
