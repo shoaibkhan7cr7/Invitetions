@@ -20,21 +20,21 @@ function folder(slug: string) {
 export async function identify(request: Request) {
   const token = request.headers.get('authorization')?.replace(/^Bearer /, '')
   if (!token) return null
-  if (db) return (await db.auth.getUser(token)).data.user?.id
-  return local && /^[a-f0-9-]{36}$/i.test(token)
-    ? createHash('sha256').update(token).digest('hex')
-    : null
+  if ((local || db) && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(token)) {
+    return createHash('sha256').update(token).digest('hex')
+  }
+  return db ? (await db.auth.getUser(token)).data.user?.id : null
 }
 export async function lookup(slug: string): Promise<RecordData | null> {
   if (!validSlug.test(slug) || slug.length > 70) return null
   if (db) {
     const { data, error } = await db
       .from('invitations')
-      .select('owner,card')
+      .select('owner,device_owner,card')
       .eq('slug', slug)
       .maybeSingle()
     if (error) throw error
-    return data
+    return data ? { owner: data.device_owner ?? data.owner, card: data.card } : null
   }
   try {
     return JSON.parse(await readFile(path.join(folder(slug), 'card.json'), 'utf8'))
@@ -48,9 +48,10 @@ export async function save(slug: string, owner: string, card: Card) {
   if (previous && previous.owner !== owner) return false
   if (db) {
     const table = db.from('invitations')
+    const ownerColumn = /^[a-f0-9]{64}$/.test(owner) ? 'device_owner' : 'owner'
     const { error } = previous
-      ? await table.update({ card }).eq('slug', slug).eq('owner', owner)
-      : await table.insert({ slug, owner, card })
+      ? await table.update({ card }).eq('slug', slug).eq(ownerColumn, owner)
+      : await table.insert({ slug, [ownerColumn]: owner, card })
     if (error?.code === '23505') return false
     if (error) throw error
     return true

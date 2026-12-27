@@ -38,7 +38,8 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL
 const apiKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
 const auth = url && apiKey ? createClient(url, apiKey).auth : null
 async function token() {
-  if (auth) return (await auth.getSession()).data.session?.access_token
+  const session = auth && (await auth.getSession()).data.session
+  if (session) return session.access_token
   let value = localStorage.getItem('mehraab:owner')
   if (!value) {
     value = crypto.randomUUID()
@@ -126,7 +127,7 @@ export default function Studio({design: requested}: {design: Card['design']}) {
     }
   }
   useEffect(() => {
-    if (step === 6 && published && (!auth || signedIn)) void refresh()
+    if (step === 6 && published) void refresh()
   }, [published, step, signedIn])
   async function copy(value: string) {
     try {
@@ -168,16 +169,6 @@ export default function Studio({design: requested}: {design: Card['design']}) {
     setBusy(true)
     try {
       const access = await token()
-      if (auth && !access) {
-        const email = window.prompt('Enter your email to receive a secure publishing link.')?.trim()
-        if (!email) return
-        const { error } = await auth.signInWithOtp({
-          email,
-          options: { emailRedirectTo: location.origin + '/build?style=' + design },
-        })
-        notify(error?.message || 'Check your email to sign in, then publish your saved draft.')
-        return
-      }
       const id = published || slug(c)
       const data = { ...c, slug: id }
       const result = await fetch('/api/invite/' + id, {

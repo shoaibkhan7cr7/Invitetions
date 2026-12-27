@@ -1,7 +1,9 @@
 -- Run once in a dedicated Supabase project. Only the Next.js server accesses these tables.
 create table public.invitations (
   slug text primary key,
-  owner uuid not null references auth.users(id) on delete cascade,
+  owner uuid references auth.users(id) on delete cascade,
+  device_owner text,
+  constraint invitation_has_one_owner check (num_nonnulls(owner, device_owner) = 1),
   card jsonb not null
 );
 create index invitation_owner on public.invitations(owner);
