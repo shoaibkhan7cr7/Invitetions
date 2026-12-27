@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import { createClient } from '@supabase/supabase-js'
 import { Guest, Card, guestName, initial, issue, sample, slug } from './model'
-import { Mood, Names, Events, Sections, Social, Guests, Field } from './Fields'
+import { Mood, Names, Events, Sections, Social, Guests } from './Fields'
 import { useMusic } from './music'
 import Invitation from './Invitation'
 import Botanical from './Botanical'
@@ -63,7 +63,6 @@ export default function Studio({design: requested}: {design: Card['design']}) {
   const [muted, mute] = useState(false)
   const [guest, choose] = useState('')
   const [expanded, expand] = useState(false)
-  const [email, setEmail] = useState('')
   const [signedIn, sign] = useState(false)
   const [showLinks, show] = useState(false)
   const [bulk, setBulk] = useState('')
@@ -170,6 +169,8 @@ export default function Studio({design: requested}: {design: Card['design']}) {
     try {
       const access = await token()
       if (auth && !access) {
+        const email = window.prompt('Enter your email to receive a secure publishing link.')?.trim()
+        if (!email) return
         const { error } = await auth.signInWithOtp({
           email,
           options: { emailRedirectTo: location.origin + '/build?style=' + design },
@@ -380,14 +381,6 @@ export default function Studio({design: requested}: {design: Card['design']}) {
                       Personal links include the guest’s name and language. Opening the envelope records
                       a link ID. A forwarded link can also count as opened.
                     </p>
-                    {auth && !signedIn && (
-                      <Field
-                        type="email"
-                        label="Email to sign in for publishing"
-                        value={email}
-                        set={setEmail}
-                      />
-                    )}
                     {auth && signedIn && <button onClick={() => auth.signOut()}>Sign out</button>}
                   </>
                 )}
@@ -425,9 +418,7 @@ export default function Studio({design: requested}: {design: Card['design']}) {
                   ? 'Next'
                   : busy
                     ? 'Please wait…'
-                    : auth && !signedIn
-                      ? 'Email sign-in link'
-                      : published
+                    : published
                         ? 'Update invitation'
                         : auth
                           ? 'Publish'
