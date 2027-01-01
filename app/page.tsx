@@ -29,7 +29,7 @@ export default function Home() {
             </Link>
             <div className="lp-design-info"><h3>{design.name}</h3><div className="lp-swatches" aria-label="Five colour palettes">{design.colors.map(color => <span key={color} style={{background:color}} />)}</div></div>
             <p>{design.description}</p>
-            <Link className="lp-text-link" href={design.href}>Ye card banayein <ArrowRight size={17} /></Link>
+            <Link className="lp-text-link" href={design.href}>Make your card <ArrowRight size={17} /></Link>
           </article>)}
         </div>
       </section>
