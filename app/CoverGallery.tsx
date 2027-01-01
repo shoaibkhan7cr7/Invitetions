@@ -35,7 +35,7 @@ export default function CoverGallery() {
       <p className="cover-kicker">Wedding invitations</p>
       <h1>{design.name}</h1>
       <p className="cover-description">{design.description}</p>
-      <Link className="cover-action" href={design.href}>Ye card banayein <ArrowRight size={18}/></Link>
+      <Link className="cover-action" href={design.href}>Make your card <ArrowRight size={18}/></Link>
     </div>
     <div className="cover-portrait"><img key={design.id} src={design.image} alt={design.name+' invitation cover'} draggable={false}/></div>
     <div className="cover-controls">
