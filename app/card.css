@@ -64,6 +64,7 @@
   background-image: var(--doors);
   background-size: 100cqw 100%;
   transform: perspective(170cqw) rotateY(0deg);
+  backface-visibility: hidden;
 }
 .panel.left {
   --swing: -86deg;
@@ -194,12 +195,12 @@
   transform: perspective(170cqw) rotateY(var(--swing));
   opacity: 0;
   transition:
-    transform 1.15s cubic-bezier(.23,1,.32,1),
-    opacity .28s ease .87s;
+    transform 1.05s cubic-bezier(.22,.72,.2,1),
+    opacity .3s ease .75s;
 }
 .is-open .surround {
   opacity: 0;
-  transition: opacity .42s ease .78s;
+  transition: opacity .35s ease .7s;
 }
 .is-open .shade {
   opacity: 0;
@@ -236,6 +237,7 @@
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
+  scroll-behavior: smooth;
   padding: 6cqw 4cqw 7cqw;
   font-size: 4.6cqw;
   overflow-wrap: anywhere;
@@ -247,7 +249,7 @@
 }
 .is-open .letter {
   opacity: 1;
-  transition: opacity .65s ease .22s;
+  transition: opacity .55s cubic-bezier(.22,1,.36,1) .18s;
 }
 .arch {
   position: relative;
@@ -592,3 +594,11 @@
 .curtain-opening {position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
 .curtain-opening.playing {opacity:1;visibility:visible;transition:none}
 @media(prefers-reduced-motion:reduce){.curtain-opening {transition:none}}
+
+@media (prefers-reduced-motion: no-preference) {
+  .arch:not(.intro).lit .frame-text { animation: invitation-section-enter .55s cubic-bezier(.22,1,.36,1) both; }
+  @keyframes invitation-section-enter {
+    from { opacity: .55; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
