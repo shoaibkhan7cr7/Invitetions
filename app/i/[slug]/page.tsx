@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props) {
     openGraph: {
       title: title(c),
       description: description(c),
-      images: [base + (c.design === 'gulbahar' ? '/ornaments/gulbahar.jpg' : cover.src)],
+      images: [base + (c.design === 'navy-lantern' || c.design === 'navy-floral' || c.design === 'navy-stage' ? '/ornaments/' + c.design + '.jpg' : c.design === 'royal' ? '/ornaments/royal-cover.jpg' : c.design === 'gulbahar' ? '/ornaments/gulbahar.jpg' : cover.src)],
     },
   }
 }
@@ -35,3 +35,4 @@ export default async function Page({ params }: Props) {
     </main>
   )
 }
+

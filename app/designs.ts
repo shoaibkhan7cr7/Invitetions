@@ -36,4 +36,14 @@ export const designs: Design[] = [
     colors: ['#f4ead5', '#dda8b4', '#8d2434', '#225d4c', '#17233d'],
     image: '/ornaments/curtain.jpg', href: '/build?style=curtain',
   },
+  {
+    id: 'royal', name: 'Royal Noor', category: 'Wedding & celebrations',
+    description: 'Navy and gold doors open to a celebration by lantern light.',
+    colors: ['#08182e', '#d4b074'],
+    image: '/ornaments/royal-cover.jpg', href: '/build?style=royal',
+  },
+  { id: 'navy-lantern', name: 'Noor Lantern', category: 'Wedding & celebrations', description: 'A navy mehraab glowing with golden lanterns.', colors: ['#081b39', '#d4b074'], image: '/ornaments/navy-lantern.jpg', href: '/build?style=navy-lantern' },
+  { id: 'navy-floral', name: 'Noor Garden', category: 'Wedding & celebrations', description: 'Blue flowers and a golden arch frame your celebration.', colors: ['#081b39', '#d4b074'], image: '/ornaments/navy-floral.jpg', href: '/build?style=navy-floral' },
+  { id: 'navy-stage', name: 'Midnight Stage', category: 'Wedding & celebrations', description: 'Midnight curtains open beneath a chandelier.', colors: ['#081b39', '#d4b074'], image: '/ornaments/navy-stage.jpg', href: '/build?style=navy-stage' },
 ]
+

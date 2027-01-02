@@ -209,6 +209,7 @@ export default function Invitation({
   const music = useMusic(c.track)
   const scroll = useRef<HTMLDivElement>(null)
   const curtain = c.design === 'curtain'
+  const navy = c.design === 'navy-lantern' || c.design === 'navy-floral' || c.design === 'navy-stage'
   const film = useRef<HTMLVideoElement>(null)
   const [revealed, setRevealed] = useState(false)
   function revealStage() {
@@ -272,6 +273,48 @@ export default function Invitation({
   const [paper, ink, gold] = themes[c.theme]
   const occasion = occasions[c.occasion][index]
   const line = c.opening.trim() || wording[c.faith][index]
+  if (c.design === 'royal') {
+    return <div className={'invitation royal-card ' + (open ? 'is-open' : '')} lang={lang} dir={lang === 'ur' ? 'rtl' : 'ltr'}>
+      <div className="royal-letter" ref={scroll} inert={!open}>
+        <section className="royal-section royal-intro">
+          <div className="royal-content">
+            <small>{t('Together with their families', 'अपने परिवारों के साथ', 'اپنے اہل خانہ کے ساتھ')}</small>
+            {name && <p>{t('Especially for', 'सप्रेम आमंत्रण', 'دعوتِ خاص')}<br/><strong>{name}</strong></p>}
+            {line && <p>{line}</p>}
+            <h2>{c.first}</h2>{c.families && c.familyA && <p>{c.familyA}</p>}<em>&amp;</em><h2>{c.second}</h2>{c.families && c.familyB && <p>{c.familyB}</p>}
+            <p>{t('You are warmly invited to our', 'आप सादर आमंत्रित हैं', 'آپ کو دل سے دعوت ہے')}</p><h3>{occasion}</h3>
+          </div>
+        </section>
+        <section className="royal-section royal-event"><div className="royal-content">
+          {eventList.map((event, i) => <div key={i}>
+            <h3>{event.name || occasion}</h3><p>{event.note}</p><p>{date(event)}<br/>{event.alternate}</p>
+            <strong>{event.venue}</strong><p>{event.address}</p>
+            <a href={mapsUrl(event.maps) || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(event.venue + ' ' + event.address)} target="_blank" rel="noreferrer">{t('Directions', 'रास्ता', 'راستہ')}</a>
+            <button type="button" disabled={!isFinite(+dateOf(event))} onClick={() => calendar(event, pair(c) + ' · ' + (event.name || occasion))}>{t('Add to calendar', 'कैलेंडर में जोड़ें', 'کیلنڈر میں شامل کریں')}</button>
+          </div>)}
+        </div></section>
+        {c.countdown && <section className="royal-countdown">
+          <button type="button" className={'royal-scroll ' + (unlocked ? 'unrolled' : '')} onClick={() => setUnlocked(true)} aria-expanded={unlocked}>
+            {!unlocked ? <span>{t('Tap to reveal countdown', 'समय देखने के लिए छुएँ', 'وقت دیکھنے کے لیے چھوئیں')}</span> :
+              <span><small>{t('Counting down', 'शेष समय', 'باقی وقت')}</small>
+                {now > 0 && seconds > 0 ? <span className="royal-digits" dir="ltr">{[86400,3600,60,1].map((unit,i)=><span key={unit}><b>{String(Math.floor(seconds/unit)%[Infinity,24,60,60][i]).padStart(2,'0')}</b><small>{[t('Days','दिन','دن'),t('Hours','घंटे','گھنٹے'),t('Minutes','मिनट','منٹ'),t('Seconds','सेकंड','سیکنڈ')][i]}</small></span>)}</span> : <span>{t('The celebration has arrived', 'उत्सव का दिन आ गया', 'تقریب کا دن آ گیا')}</span>}
+              </span>}
+          </button>
+        </section>}
+        {c.verse && <section className="royal-verse"><i>{c.source === 'Custom' ? c.customVerse : verses[c.source as keyof typeof verses]?.[index]}</i>{c.source !== 'Custom' && c.source && <p>{c.source}</p>}</section>}
+        <section className="royal-section royal-closing"><div className="royal-content">
+          <p>{t('We would be honoured by your gracious presence on this happy occasion', 'इस शुभ अवसर पर आपकी उपस्थिति हमारे लिए सम्मान की बात होगी', 'اس خوشی کے موقع پر آپ کی تشریف آوری ہمارے لیے باعثِ اعزاز ہوگی')}</p>
+          <h3>{pair(c)}</h3><p>{t('May this new bond blossom into a lifetime of love and happiness', 'यह नया रिश्ता जीवन भर प्यार और खुशियों से महकता रहे।', 'دعا ہے کہ یہ نیا رشتہ عمر بھر محبت اور خوشیوں سے مہکتا رہے۔')}</p>
+          <small>{t('With love and blessings', 'स्नेह और आशीर्वाद सहित', 'محبت اور دعاؤں کے ساتھ')}</small>
+        </div></section>
+      </div>
+      <div className="royal-doors" aria-hidden="true"><div className="royal-door left"/><div className="royal-door right"/></div>
+      {!open && <button type="button" className="royal-open" onClick={start}><span>{t('Tap to open', 'खोलने के लिए छुएँ', 'کھولنے کے لیے چھوئیں')}</span></button>}
+      <div className="card-tools"><label><Globe2/>{languages[lang]}⌄<select aria-label="Language" value={lang} onChange={e=>setLang(e.target.value as Lang)}>{Object.entries(languages).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
+        {open && published && <button aria-label="Replay" onClick={()=>{setUnlocked(false);setOpen(false);scroll.current?.scrollTo({top:0,behavior:'instant'})}}><RotateCcw/></button>}
+      </div>
+    </div>
+  }
   return (
     <div
       lang={lang}
@@ -280,10 +323,10 @@ export default function Invitation({
       className={'invitation ' + (open ? 'is-open' : '')}
       style={
         {
-          '--sheet': paper,
-          '--letter': ink,
+          '--sheet': navy ? '#061a34' : paper,
+          '--letter': navy ? '#fff1d0' : ink,
           '--trim': gold,
-          '--doors': 'url(' + (c.design === 'gulbahar' || c.design === 'lavender' ? '/ornaments/gulbahar.jpg' : cover.src) + ')',
+          '--doors': 'url(' + (navy ? '/ornaments/' + c.design + '.jpg' : c.design === 'gulbahar' || c.design === 'lavender' ? '/ornaments/gulbahar.jpg' : cover.src) + ')',
         } as React.CSSProperties
       }
     >
@@ -407,13 +450,17 @@ export default function Invitation({
         )}
       </div>
       {curtain && <video ref={film} className={'curtain-opening' + (open && !revealed ? ' playing' : '')} muted playsInline preload="auto" aria-hidden="true" poster="/ornaments/curtain.jpg" src="/ornaments/curtain.mp4" onEnded={revealStage} />}
-      {!curtain && <div className="door-scene" aria-hidden>
+      {!curtain && !navy && <div className="door-scene" aria-hidden>
         <div className="arch-window">
           <div className="panel left" />
           <div className="panel right" />
         </div>
         <div className="surround" />
         <div className="shade" />
+      </div>}
+      {navy && <div className={'navy-opening' + (c.design === 'navy-stage' ? ' navy-curtains' : '')} aria-hidden="true">
+        <div className="navy-opening-panel left" />
+        <div className="navy-opening-panel right" />
       </div>}
       {!open && (
         <button className="knock" onClick={start}>
@@ -470,3 +517,4 @@ export default function Invitation({
     </div>
   )
 }
+

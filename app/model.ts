@@ -71,7 +71,7 @@ export const eventTemplate = {
 }
 export type Occasion = keyof typeof occasions
 export const initial = {
-  design: 'mehraab' as 'mehraab' | 'gulbahar' | 'lavender' | 'curtain',
+  design: 'mehraab' as 'mehraab' | 'gulbahar' | 'lavender' | 'curtain' | 'royal' | 'navy-lantern' | 'navy-floral' | 'navy-stage',
   theme: 'Ivory' as keyof typeof themes,
   occasion: 'Engagement' as Occasion,
   faith: 'Neutral' as keyof typeof wording,
@@ -197,7 +197,7 @@ export function readCard(input: unknown): Card {
   }
   const c = fields(initial, {design:'mehraab', ...raw})
   if (
-    !['mehraab', 'gulbahar', 'lavender', 'curtain'].includes(c.design) ||
+    !['mehraab', 'gulbahar', 'lavender', 'curtain', 'royal', 'navy-lantern', 'navy-floral', 'navy-stage'].includes(c.design) ||
     !Array.isArray(c.events) ||
     c.events.length > 50 ||
     !Object.hasOwn(themes, c.theme) ||
@@ -219,3 +219,4 @@ export function readCard(input: unknown): Card {
   if (c.source !== 'Custom') c.customVerse = ''
   return c
 }
+
